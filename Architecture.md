@@ -1,55 +1,245 @@
 # 🏗️ Architecture & Core Systems
 
-Voltra Engine is built on a modular architecture powered by **C++20**. This document outlines the current core systems, directory structure, and the engine's lifecycle.
-
----
+Voltra Engine is built on a modular architecture powered by C++20. This document outlines the current core systems, directory structure, and the engine's lifecycle.
 
 ## 📂 Project Structure
 
-The project follows a standard C++ structure to keep headers and implementation separate:
+The project follows a streamlined C++ structure with integrated headers and implementation:
 
-* **`src/`**: Contains the source code (`.cpp`) and the entry point (`main.cpp`).
-* **`include/`**: Reserved for header files (`.hpp`).
-* **`external/`**: Third-party dependencies managed locally to ensure stability.
-    * **GLFW**: Handles window creation, OpenGL context, and input events.
-    * **GLM**: Provides OpenGL mathematics (vectors, matrices, quaternions).
+```
+Voltra-Engine/
+├── src/
+│   ├── Core/
+│   │   ├── Application.hpp    # Main application class (header)
+│   │   ├── Application.cpp    # Main application class (implementation)
+│   │   ├── Window.hpp         # Window abstraction (header)
+│   │   ├── Window.cpp         # Window abstraction (implementation)
+│   │   ├── Log.hpp            # Logging system (header)
+│   │   └── Log.cpp            # Logging system (implementation)
+│   └── main.cpp               # Entry point
+├── tests/
+│   └── main_test.cpp          # Google Test suite
+├── build/                     # Generated build files (git-ignored)
+│   └── _deps/                 # Auto-downloaded dependencies (CMake FetchContent)
+├── CMakeLists.txt             # Build configuration
+├── README.md
+├── CONTRIBUTING.md
+├── CODE_OF_CONDUCT.md
+└── LICENSE
+```
 
----
+### Dependency Management
+
+Dependencies are **automatically managed** by CMake using the `FetchContent` module:
+
+- **GLFW 3.3.8**: Handles window creation, OpenGL context, and input events.
+- **GLM 1.0.1**: Provides OpenGL mathematics (vectors, matrices, quaternions).
+- **spdlog v1.12.0**: Professional logging library with color-coded output.
+- **Google Test v1.14.0**: Unit testing framework.
+
+During the first build, CMake will download and configure all dependencies into `build/_deps/`. No manual installation is required!
 
 ## 🔄 Engine Lifecycle
 
 The engine's execution flow is linear and managed entirely within the main thread in `src/main.cpp`.
 
 ### 1. Initialization Phase
+
 Before the main loop begins, the engine performs the following setup:
-* **GLFW Initialization**: Initializes the GLFW library.
-* **Context Configuration**: Sets up window hints to request a specific OpenGL context:
-    * **Version**: OpenGL 4.6
-    * **Profile**: Core Profile (No backward compatibility features).
-* **Window Creation**: Instantiates the main display window.
-    * *Current Resolution*: 1280x720
-    * *Title*: Voltra Engine v0.0.1
+
+#### Logging Initialization
+- **spdlog Setup**: Initializes both core and client loggers with color-coded output.
+- **Log Levels**: Configured to TRACE level for maximum verbosity during development.
+
+#### Window & Context Setup
+- **GLFW Initialization**: Initializes the GLFW library.
+- **Context Configuration**: Sets up window hints to request a specific OpenGL context:
+  - **Version**: OpenGL 4.6
+  - **Profile**: Core Profile (No backward compatibility features)
+- **Window Creation**: Instantiates the main display window.
+  - **Default Resolution**: 1280x720
+  - **Title**: "Voltra Engine"
+
+```cpp
+// Initialization sequence (simplified)
+Voltra::Log::Init();
+VOLTRA_CORE_INFO("Voltra Engine Initialized!");
+
+auto app = std::make_unique<Voltra::Application>();
+app->Run();
+```
 
 ### 2. The Main Loop (Game Loop)
+
 Once initialized, the engine enters a `while` loop that continues until the window receives a close signal (`!glfwWindowShouldClose`).
 
 **Per-Frame Operations:**
-1.  **Clear Screen**: The framebuffer is cleared.
-    * *Debug Color*: A deep red (`#CC1A1A`) is currently used to verify the context is active.
-2.  **Render Pass**: (Placeholder for the future Rendering System).
-3.  **Swap Buffers**: Swaps the front and back buffers to display the new frame (Double Buffering).
-4.  **Poll Events**: Processes pending events (keyboard input, mouse movement, window resizing).
+
+1. **Clear Screen**: The framebuffer is cleared.
+   - **Clear Color**: Gray (`0.2f, 0.2f, 0.2f, 1.0f`) is used to verify the context is active.
+
+2. **Render Pass**: (Placeholder for the future Rendering System).
+
+3. **Swap Buffers**: Swaps the front and back buffers to display the new frame (Double Buffering).
+
+4. **Poll Events**: Processes pending events (keyboard input, mouse movement, window resizing).
+
+```cpp
+// Main loop (simplified)
+while (m_Running && !m_Window->ShouldClose()) {
+    glClearColor(0.2f, 0.2f, 0.2f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT);
+    
+    m_Window->OnUpdate();
+}
+```
 
 ### 3. Shutdown Phase
-When the loop exits:
-* **Cleanup**: `glfwTerminate()` is called to free allocated resources and close the graphics context properly.
 
----
+When the loop exits:
+
+- **Cleanup**: `glfwTerminate()` is called to free allocated resources and close the graphics context properly.
+- **Logger Shutdown**: spdlog automatically flushes and closes all loggers.
+
+## 🧩 Core Components
+
+### Application Class
+
+The `Application` class is the heart of the engine. It manages:
+
+- **Window Lifecycle**: Creates and manages the main window.
+- **Main Loop**: Controls the game loop execution.
+- **Running State**: Tracks whether the engine should continue running.
+
+**Location**: `src/Core/Application.hpp` and `src/Core/Application.cpp`
+
+### Window Class
+
+The `Window` class provides a clean abstraction over GLFW:
+
+**Key Features:**
+- Window creation with customizable properties (title, width, height)
+- OpenGL context management
+- Event polling
+- Window state queries
+
+**Public Interface:**
+```cpp
+class Window {
+public:
+    struct Properties {
+        std::string Title;
+        uint32_t Width;
+        uint32_t Height;
+    };
+    
+    Window(const Properties& props = Properties());
+    ~Window();
+    
+    void OnUpdate();
+    
+    [[nodiscard]] uint32_t GetWidth() const;
+    [[nodiscard]] uint32_t GetHeight() const;
+    [[nodiscard]] GLFWwindow* GetNativeWindow() const;
+    [[nodiscard]] bool ShouldClose() const;
+};
+```
+
+**Location**: `src/Core/Window.hpp` and `src/Core/Window.cpp`
+
+### Log System
+
+The `Log` class provides a professional logging system powered by spdlog:
+
+**Key Features:**
+- Separate loggers for engine core and client code
+- Color-coded console output
+- Multiple log levels (TRACE, INFO, WARN, ERROR, FATAL)
+- Thread-safe logging
+
+**Public Interface:**
+```cpp
+class Log {
+public:
+    static void Init();
+    static std::shared_ptr<spdlog::logger>& GetCoreLogger();
+    static std::shared_ptr<spdlog::logger>& GetClientLogger();
+};
+```
+
+**Macros:**
+```cpp
+// Engine-side logging
+VOLTRA_CORE_TRACE(...)
+VOLTRA_CORE_INFO(...)
+VOLTRA_CORE_WARN(...)
+VOLTRA_CORE_ERROR(...)
+VOLTRA_CORE_FATAL(...)
+
+// Client-side logging
+VOLTRA_TRACE(...)
+VOLTRA_INFO(...)
+VOLTRA_WARN(...)
+VOLTRA_ERROR(...)
+VOLTRA_FATAL(...)
+```
+
+**Location**: `src/Core/Log.hpp` and `src/Core/Log.cpp`
+
+For detailed logging usage, see the [Logging System](https://github.com/Voltra-Labs/Voltra-Engine/wiki/Logging-System) page.
 
 ## 🛠️ Technical Decisions
 
 ### C++ Standard
-We utilize **C++20** to leverage modern features such as concepts and modules (planned), ensuring the codebase remains future-proof.
+
+We utilize **C++20** to leverage modern features such as:
+- Concepts (planned for future use)
+- Modules (planned for future use)
+- `[[nodiscard]]` attributes for safer APIs
+- Three-way comparison operator (planned for future use)
+- Ranges (planned for future use)
+
+This ensures the codebase remains future-proof and takes advantage of the latest language improvements.
 
 ### Data-Oriented Design (DOD)
-*Goal:* Unlike traditional Object-Oriented engines, Voltra aims to structure data to maximize CPU cache locality. Systems will process components in contiguous memory blocks (ECS approach) rather than iterating over deep object hierarchies.
+
+**Goal**: Unlike traditional Object-Oriented engines, Voltra aims to structure data to maximize CPU cache locality. 
+
+**Future Implementation**: Systems will process components in contiguous memory blocks (ECS approach) rather than iterating over deep object hierarchies.
+
+**Current Status**: The foundation is being laid with clean, modular components that will integrate seamlessly with the planned ECS architecture.
+
+### Memory Management
+
+- **Smart Pointers**: Extensive use of `std::unique_ptr` and `std::shared_ptr` for automatic memory management.
+- **RAII**: Resource Acquisition Is Initialization pattern for all resource management.
+- **Stack Safety**: Large objects (like `Application`) are heap-allocated to prevent stack overflow.
+
+### Build System
+
+**CMake with FetchContent**:
+- Automatic dependency management
+- Cross-platform compatibility
+- Easy integration with IDEs (Visual Studio, VS Code, CLion)
+- Separate test executable for unit testing
+
+## 🔮 Future Architecture
+
+### Planned Systems
+
+1. **Renderer**: Modern rendering pipeline with Vulkan/OpenGL abstraction
+2. **ECS**: Entity Component System for game object management
+3. **Asset Manager**: Efficient loading and caching of game assets
+4. **Input System**: Abstracted input handling for keyboard, mouse, and gamepad
+5. **Scene Graph**: Hierarchical scene management
+
+### Design Principles
+
+- **Modularity**: Each system should be independent and testable
+- **Performance**: Data-oriented design for cache-friendly access patterns
+- **Flexibility**: Easy to extend and customize for different use cases
+- **Simplicity**: Clean APIs that are easy to understand and use
+
+---
+
+For implementation details and code examples, explore the other wiki pages or dive into the source code!
