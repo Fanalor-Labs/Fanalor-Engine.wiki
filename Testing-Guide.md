@@ -52,6 +52,7 @@ Voltra-Engine/
 ├── tests/
 │   ├── main_test.cpp    # Main test entry & sanity checks
 │   ├── EventTest.cpp    # Event system tests
+│   ├── BufferTest.cpp   # Renderer buffer tests
 │   └── CMakeLists.txt   # Test configuration
 ```
 
@@ -149,6 +150,60 @@ TEST_F(ApplicationTest, AnotherTest) {
     HelperFunction();
     EXPECT_TRUE(true);
 }
+```
+
+### Testing Renderer Components
+
+The renderer system includes tests for buffer abstractions in `tests/BufferTest.cpp`:
+
+```cpp
+#include <gtest/gtest.h>
+#include "Renderer/Buffer.hpp"
+
+// Test ShaderDataType size calculations
+TEST(BufferLayout, ShaderDataTypeSize) {
+    EXPECT_EQ(Voltra::ShaderDataTypeSize(Voltra::ShaderDataType::Float), 4);
+    EXPECT_EQ(Voltra::ShaderDataTypeSize(Voltra::ShaderDataType::Float3), 12);
+    EXPECT_EQ(Voltra::ShaderDataTypeSize(Voltra::ShaderDataType::Mat4), 64);
+}
+
+// Test BufferElement component counts
+TEST(BufferLayout, ElementComponentCount) {
+    Voltra::BufferElement element(Voltra::ShaderDataType::Float3, "Position");
+    EXPECT_EQ(element.GetComponentCount(), 3);
+}
+
+// Test BufferLayout stride and offset calculations
+TEST(BufferLayout, LayoutStrideAndOffsets) {
+    Voltra::BufferLayout layout = {
+        { Voltra::ShaderDataType::Float3, "Position" },  // Size: 12, Offset: 0
+        { Voltra::ShaderDataType::Float4, "Color" },     // Size: 16, Offset: 12
+        { Voltra::ShaderDataType::Float2, "TexCoord" }   // Size: 8,  Offset: 28
+    };
+    
+    const auto& elements = layout.GetElements();
+    ASSERT_EQ(elements.size(), 3);
+    
+    EXPECT_EQ(elements[0].Size, 12);
+    EXPECT_EQ(elements[0].Offset, 0);
+    
+    EXPECT_EQ(elements[1].Size, 16);
+    EXPECT_EQ(elements[1].Offset, 12);
+    
+    EXPECT_EQ(elements[2].Size, 8);
+    EXPECT_EQ(elements[2].Offset, 28);
+    
+    EXPECT_EQ(layout.GetStride(), 36);  // Total: 12 + 16 + 8
+}
+```
+
+**Running Renderer Tests:**
+```bash
+# Run all buffer tests
+./VoltraTests --gtest_filter=BufferLayout.*
+
+# Run specific test
+./VoltraTests --gtest_filter=BufferLayout.LayoutStrideAndOffsets
 ```
 
 ## 🔍 Assertion Macros

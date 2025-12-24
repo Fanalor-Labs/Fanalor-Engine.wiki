@@ -30,7 +30,7 @@ Before cloning the repository, ensure you have the following tools installed:
 
 4. **Internet Connection**: Required for the first build to automatically download dependencies.
 
-> **Note on Dependencies**: All dependencies (GLFW, GLM, spdlog, Google Test) are **automatically downloaded and configured** by CMake using FetchContent. You don't need to install anything manually!
+> **Note on Dependencies**: All dependencies (GLFW, GLM, spdlog, Google Test) are **automatically downloaded and configured** by CMake using FetchContent. You don't need to install anything manually! GLAD (OpenGL loader) is included as a vendor library in `src/Vendor/Glad/`.
 
 ## 📥 1. Cloning the Repository
 
@@ -212,9 +212,10 @@ Now that you have Voltra Engine running, you can:
 
 1. **Explore the Code**: Check out `src/Core/` to see how the engine is structured.
 2. **Read the Architecture**: Learn about the engine's design in the [Architecture](https://github.com/Voltra-Labs/Voltra-Engine/wiki/Architecture) page.
-3. **Learn Logging**: See how to use the logging system in the [Logging System](https://github.com/Voltra-Labs/Voltra-Engine/wiki/Logging-System) page.
-4. **Write Tests**: Learn how to write tests in the [Testing Guide](https://github.com/Voltra-Labs/Voltra-Engine/wiki/Testing-Guide) page.
-5. **Contribute**: Read the [Contribution Guide](https://github.com/Voltra-Labs/Voltra-Engine/wiki/Contribution-Guide) to start contributing!
+3. **Learn the Renderer**: Understand buffer abstractions in the [Renderer System](https://github.com/Voltra-Labs/Voltra-Engine/wiki/Renderer-System) page.
+4. **Learn Logging**: See how to use the logging system in the [Logging System](https://github.com/Voltra-Labs/Voltra-Engine/wiki/Logging-System) page.
+5. **Write Tests**: Learn how to write tests in the [Testing Guide](https://github.com/Voltra-Labs/Voltra-Engine/wiki/Testing-Guide) page.
+6. **Contribute**: Read the [Contribution Guide](https://github.com/Voltra-Labs/Voltra-Engine/wiki/Contribution-Guide) to start contributing!
 
 ## 🆘 Need Help?
 

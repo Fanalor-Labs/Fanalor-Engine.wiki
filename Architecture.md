@@ -21,9 +21,19 @@ Voltra-Engine/
 │   │   ├── ApplicationEvent.hpp
 │   │   ├── KeyEvent.hpp
 │   │   └── MouseEvent.hpp
+│   ├── Renderer/
+│   │   ├── Buffer.hpp         # Buffer abstractions (header)
+│   │   └── Buffer.cpp         # Buffer implementations (OpenGL)
+│   ├── Vendor/
+│   │   └── Glad/              # OpenGL function loader
+│   │       ├── include/
+│   │       │   └── glad/glad.h
+│   │       └── src/glad.c
 │   └── main.cpp               # Entry point
 ├── tests/
-│   └── main_test.cpp          # Google Test suite
+│   ├── main_test.cpp          # Basic tests
+│   ├── EventTest.cpp          # Event system tests
+│   └── BufferTest.cpp         # Renderer buffer tests
 ├── build/                     # Generated build files (git-ignored)
 │   └── _deps/                 # Auto-downloaded dependencies (CMake FetchContent)
 ├── CMakeLists.txt             # Build configuration
@@ -43,6 +53,10 @@ Dependencies are **automatically managed** by CMake using the `FetchContent` mod
 - **Google Test v1.14.0**: Unit testing framework.
 
 During the first build, CMake will download and configure all dependencies into `build/_deps/`. No manual installation is required!
+
+**Vendor Libraries** (included in source):
+
+- **GLAD**: OpenGL function loader, located in `src/Vendor/Glad/`. GLAD is necessary because modern OpenGL requires loading function pointers at runtime. It's included as source code rather than fetched via CMake to ensure compatibility and simplify the build process.
 
 ## 🔄 Engine Lifecycle
 
@@ -206,6 +220,53 @@ VOLTRA_FATAL(...)
 
 For detailed logging usage, see the [Logging System](https://github.com/Voltra-Labs/Voltra-Engine/wiki/Logging-System) page.
 
+### Renderer System
+
+The Renderer System provides platform-agnostic abstractions for graphics rendering, currently implemented with OpenGL 4.6.
+
+**Key Components:**
+- **VertexBuffer**: Stores vertex data (positions, colors, normals, etc.) on the GPU
+- **IndexBuffer**: Stores indices for indexed drawing
+- **BufferLayout**: Describes the structure of vertex data
+- **ShaderDataType**: Enum for supported data types (Float, Float2, Float3, Float4, Mat3, Mat4, Int, Bool)
+
+**Design Pattern:**
+The renderer uses abstract base classes with platform-specific implementations:
+```cpp
+// Abstract interface
+class VertexBuffer {
+    virtual void Bind() const = 0;
+    virtual void Unbind() const = 0;
+    static std::unique_ptr<VertexBuffer> Create(float* vertices, uint32_t size);
+};
+
+// OpenGL implementation (internal)
+class OpenGLVertexBuffer : public VertexBuffer {
+    // OpenGL-specific implementation
+};
+```
+
+**Usage Example:**
+```cpp
+// Create vertex buffer
+float vertices[] = { -0.5f, -0.5f, 0.0f, 0.5f, -0.5f, 0.0f, 0.0f, 0.5f, 0.0f };
+auto vb = Voltra::VertexBuffer::Create(vertices, sizeof(vertices));
+
+// Set layout
+vb->SetLayout({
+    { Voltra::ShaderDataType::Float3, "a_Position" }
+});
+
+// Use buffer
+vb->Bind();
+// ... render calls ...
+vb->Unbind();
+```
+
+**Location**: `src/Renderer/Buffer.hpp` and `src/Renderer/Buffer.cpp`
+
+For detailed renderer documentation, see the [Renderer System](https://github.com/Voltra-Labs/Voltra-Engine/wiki/Renderer-System) page.
+
 ## 🛠️ Technical Decisions
 
 ### C++ Standard
@@ -246,6 +307,11 @@ This ensures the codebase remains future-proof and takes advantage of the latest
 ### Planned Systems
 
 1. **Renderer**: Modern rendering pipeline with Vulkan/OpenGL abstraction
+   - ✅ Buffer abstractions (VertexBuffer, IndexBuffer) - **Implemented**
+   - ⏳ Vertex Array Objects (VAO)
+   - ⏳ Shader system
+   - ⏳ Texture system
+   - ⏳ Framebuffers
 2. **ECS**: Entity Component System for game object management
 3. **Asset Manager**: Efficient loading and caching of game assets
 4. **Input System**: Abstracted input handling for keyboard, mouse, and gamepad
