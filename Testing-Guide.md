@@ -50,8 +50,9 @@ Tests are located in the `tests/` directory:
 ```
 Voltra-Engine/
 ├── tests/
-│   └── main_test.cpp    # Main test file
-└── CMakeLists.txt       # Test configuration
+│   ├── main_test.cpp    # Main test entry & sanity checks
+│   ├── EventTest.cpp    # Event system tests
+│   └── CMakeLists.txt   # Test configuration
 ```
 
 ### Current Test File

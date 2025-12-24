@@ -16,6 +16,11 @@ Voltra-Engine/
 │   │   ├── Window.cpp         # Window abstraction (implementation)
 │   │   ├── Log.hpp            # Logging system (header)
 │   │   └── Log.cpp            # Logging system (implementation)
+│   ├── Events/
+│   │   ├── Event.hpp          # Base event class
+│   │   ├── ApplicationEvent.hpp
+│   │   ├── KeyEvent.hpp
+│   │   └── MouseEvent.hpp
 │   └── main.cpp               # Entry point
 ├── tests/
 │   └── main_test.cpp          # Google Test suite
@@ -146,6 +151,19 @@ public:
 ```
 
 **Location**: `src/Core/Window.hpp` and `src/Core/Window.cpp`
+
+### Event System
+
+The Event System facilitates communication between the engine and the application layer.
+
+**Key Features:**
+- **Blocking Dispatch**: Events are handled immediately when dispatched.
+- **Categorization**: Events are filtered by type (Input, Application, Mouse, Keyboard).
+- **Flexibility**: Easy subscription model for handling specific events.
+
+**Location**: `src/Events/`
+
+For detailed information, visit the [Event System](https://github.com/Voltra-Labs/Voltra-Engine/wiki/Event-System) page.
 
 ### Log System
 

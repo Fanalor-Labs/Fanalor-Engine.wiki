@@ -9,6 +9,9 @@ Explore the documentation to understand how the engine works and how you can con
 - **[🏗️ Architecture & Core Systems](https://github.com/Voltra-Labs/Voltra-Engine/wiki/Architecture)**  
   Deep dive into the engine's lifecycle, memory management, and the main loop.
 
+- **[⚡ Event System](https://github.com/Voltra-Labs/Voltra-Engine/wiki/Event-System)**  
+  Detailed explanation of the blocking event system.
+
 - **[🚀 Getting Started](https://github.com/Voltra-Labs/Voltra-Engine/wiki/Getting-Started)**  
   Step-by-step guide to setting up your development environment and building the engine.
 
@@ -31,6 +34,7 @@ The engine is currently in its **Initial Core** phase. We are laying the foundat
 **Implemented Systems:**
 - ✅ Window Management (GLFW 3.3.8)
 - ✅ OpenGL 4.6 Core Profile Context
+- ✅ Blocking Event System
 - ✅ Mathematics Library (GLM 1.0.1)
 - ✅ Logging System (spdlog v1.12.0)
 - ✅ Testing Framework (Google Test v1.14.0)
