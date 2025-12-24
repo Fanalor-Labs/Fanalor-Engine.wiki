@@ -15,6 +15,8 @@ Explore the documentation to understand how the engine works and how you can con
 - **[📝 Logging System](https://github.com/Voltra-Labs/Voltra-Engine/wiki/Logging-System)**  
   Learn how to use the integrated spdlog logging system for debugging and monitoring.
 
+- **[⚡ Event System](https://github.com/Voltra-Labs/Voltra-Engine/wiki/Event-System)**  
+
 - **[🧪 Testing Guide](https://github.com/Voltra-Labs/Voltra-Engine/wiki/Testing-Guide)**  
   Guide for writing and running tests with Google Test framework.
 
@@ -34,6 +36,7 @@ The engine is currently in its **Initial Core** phase. We are laying the foundat
 - ✅ Mathematics Library (GLM 1.0.1)
 - ✅ Logging System (spdlog v1.12.0)
 - ✅ Testing Framework (Google Test v1.14.0)
+- ✅ Blocking event system for windowing and input handling.
 
 **In Progress:**
 - 🚧 Basic Rendering Pipeline
