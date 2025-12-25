@@ -13,8 +13,18 @@ The renderer follows a **Platform Abstraction Pattern**:
 └──────────────┬──────────────────────┘
                │
 ┌──────────────▼──────────────────────┐
+|   High-Level Renderer API           |
+|   (BeginScene, Submit, EndScene)    |
+└──────────────┬──────────────────────┘
+               │
+┌──────────────▼──────────────────────┐
+│   RenderCommand / RendererAPI       │
+│   (Clear, DrawIndexed)              │
+└──────────────┬──────────────────────┘
+               │
+┌──────────────▼──────────────────────┐
 │   Renderer Abstraction Layer        │
-│  (VertexBuffer, IndexBuffer, etc.)  │
+│   (VertexArray, Shader, Buffers)    │
 └──────────────┬──────────────────────┘
                │
 ┌──────────────▼──────────────────────┐
@@ -242,27 +252,93 @@ for (const auto& element : layout) {
 }
 ```
 
-## 💡 Usage Patterns
+
+  ### VertexArray (VAO)
+  
+  The `VertexArray` wraps vertex buffers and index buffers into a single bindable object.
+  
+  ```cpp
+  // Create and Configure
+  auto m_VertexArray = Voltra::VertexArray::Create();
+  
+  // Add Vertex Buffer (Layout must be set first)
+  m_VertexArray->AddVertexBuffer(m_VertexBuffer);
+  
+  // Set Index Buffer
+  m_VertexArray->SetIndexBuffer(m_IndexBuffer);
+  
+  // Usage
+  m_VertexArray->Bind();
+  ```
+  
+  ### Shader System
+  
+  The `Shader` class manages compilation and linking of shader programs.
+  
+  **Features:**
+  - Create from source strings (Vertex & Fragment)
+  - Read from files (coming soon)
+  - Uniform uploading (`UploadUniformMat4`, `UploadUniformFloat3`, etc.)
+  
+  ```cpp
+  // Create Shader
+  std::string vertexSrc = "...";
+  std::string fragmentSrc = "...";
+  m_Shader = std::make_shared<Voltra::Shader>(vertexSrc, fragmentSrc);
+  
+  // Use and Upload Uniforms
+  m_Shader->Bind();
+  m_Shader->UploadUniformFloat3("u_Color", {0.8f, 0.2f, 0.3f});
+  ```
+  
+  ### RenderCommand & Renderer
+  
+  **RenderCommand** acts as a stateless queue for rendering commands, dispatching them to the (currently immediate) platform **RendererAPI**.
+  
+  **Renderer** is the high-level scene manager.
+  
+  ```cpp
+  // 1. Begin Scene (sets view-projection)
+  Voltra::Renderer::BeginScene(camera);
+  
+  // 2. Submit objects to be drawn
+  Voltra::Renderer::Submit(vertexArray, shader, transform);
+  
+  // 3. End Scene
+  Voltra::Renderer::EndScene();
+  ```
+  
+  ## 💡 Usage Patterns
 
 ### Pattern 1: Simple Triangle
 
 ```cpp
-// Vertex data: Position only
-float vertices[] = {
-    -0.5f, -0.5f, 0.0f,
-     0.5f, -0.5f, 0.0f,
-     0.0f,  0.5f, 0.0f
-};
-
-auto vb = Voltra::VertexBuffer::Create(vertices, sizeof(vertices));
-vb->SetLayout({
-    { Voltra::ShaderDataType::Float3, "a_Position" }
-});
-
-vb->Bind();
-glDrawArrays(GL_TRIANGLES, 0, 3);
-vb->Unbind();
-```
+  // 1. Create a Vertex Array
+  auto vertexArray = Voltra::VertexArray::Create();
+  
+  // 2. Define Vertex Data
+  float vertices[] = {
+      -0.5f, -0.5f, 0.0f,
+       0.5f, -0.5f, 0.0f,
+       0.0f,  0.5f, 0.0f
+  };
+  
+  auto vertexBuffer = Voltra::VertexBuffer::Create(vertices, sizeof(vertices));
+  
+  // 3. Set Layout (Crucial!)
+  vertexBuffer->SetLayout({
+      { Voltra::ShaderDataType::Float3, "a_Position" }
+  });
+  
+  // 4. Add Buffer to VAO
+  vertexArray->AddVertexBuffer(vertexBuffer);
+  
+  // 5. Render
+  vertexArray->Bind();
+  Voltra::RenderCommand::DrawIndexed(vertexArray); // Note: DrawIndexed works for non-indexed too if count is managed
+  // Or for now, directly:
+  // glDrawArrays(GL_TRIANGLES, 0, 3);
+  ```
 
 ### Pattern 2: Indexed Quad
 
