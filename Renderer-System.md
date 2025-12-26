@@ -510,6 +510,75 @@ VertexBuffer* vb = VertexBuffer::Create(vertices, sizeof(vertices)).release();
 // ... easy to forget to delete!
 ```
 
+
+### Vertex Array Objects (VAO)
+
+The `VertexArray` class abstracts the OpenGL Vertex Array Object, tying together Vertex Buffers and Index Buffers into a single bindable state.
+
+**Usage Example:**
+```cpp
+// Create VAO
+auto vertexArray = Voltra::VertexArray::Create();
+
+// Create and set up Vertex Buffer (as seen above)
+auto vertexBuffer = Voltra::VertexBuffer::Create(vertices, size);
+vertexBuffer->SetLayout(layout);
+
+// Add VBO to VAO (Layout is automatically applied)
+vertexArray->AddVertexBuffer(vertexBuffer);
+
+// Set Index Buffer
+auto indexBuffer = Voltra::IndexBuffer::Create(indices, count);
+vertexArray->SetIndexBuffer(indexBuffer);
+
+// Drawing
+vertexArray->Bind();
+glDrawElements(GL_TRIANGLES, vertexArray->GetIndexBuffer()->GetCount(), GL_UNSIGNED_INT, nullptr);
+```
+
+### Shader System
+
+The `Shader` class handles loading, compilation, and linking of GLSL shaders. It also provides helper methods for uploading uniforms.
+
+**Usage Example:**
+```cpp
+// Create shader from source code strings
+std::string vertexSrc = R"(...)";
+std::string fragSrc = R"(...)";
+auto shader = std::make_shared<Voltra::Shader>(vertexSrc, fragSrc);
+
+// Bind and upload uniforms
+shader->Bind();
+shader->UploadUniformFloat3("u_Color", { 1.0f, 0.0f, 0.0f });
+shader->UploadUniformMat4("u_ViewProjection", vpMatrix);
+```
+
+### Texture System
+
+The engine supports 2D textures providing loading from files and manual creation.
+
+#### Texture2D
+Handles individual texture resources.
+
+```cpp
+// Load from file
+auto texture = std::make_shared<Voltra::Texture2D>("assets/textures/checkerboard.png");
+
+// Bind to slot 0
+texture->Bind(0);
+```
+
+#### TextureManager
+A resource manager to load and retrieve textures efficiently, preventing duplicate loads.
+
+```cpp
+// Load a texture
+auto texture = Voltra::TextureManager::LoadTexture("Container", "assets/textures/container.jpg");
+
+// Retrieve it later
+auto cachedTexture = Voltra::TextureManager::GetTexture("Container");
+```
+
 ---
 
 For more information on the engine's architecture, see the [Architecture](https://github.com/Voltra-Labs/Voltra-Engine/wiki/Architecture) page.

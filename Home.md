@@ -42,14 +42,13 @@ The engine is currently in its **Initial Core** phase. We are laying the foundat
 - ✅ Logging System (spdlog v1.12.0)
 - ✅ Testing Framework (Google Test v1.14.0)
 - ✅ Buffer Abstractions (VertexBuffer, IndexBuffer)
-
-**In Progress:**
-- 🚧 Vertex Array Objects (VAO)
-- 🚧 Shader System
+- ✅ Vertex Array Objects (VAO)
+- ✅ Shader System
+- ✅ Texture System (Texture2D & TextureManager)
 
 **Planned:**
 - ⏳ Entity Component System (ECS)
-- ⏳ Asset Management System
+- ⏳ Asset Management System (Expanded)
 
 ## 🛠️ Quick Requirements
 
