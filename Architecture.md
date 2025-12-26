@@ -89,29 +89,32 @@ app->Run();
 ```
 
 ### 2. The Main Loop (Game Loop)
-
-Once initialized, the engine enters a `while` loop that continues until the window receives a close signal (`!glfwWindowShouldClose`).
-
-**Per-Frame Operations:**
-
-1. **Clear Screen**: The framebuffer is cleared.
-   - **Clear Color**: Gray (`0.2f, 0.2f, 0.2f, 1.0f`) is used to verify the context is active.
-
-2. **Render Pass**: (Placeholder for the future Rendering System).
-
-3. **Swap Buffers**: Swaps the front and back buffers to display the new frame (Double Buffering).
-
-4. **Poll Events**: Processes pending events (keyboard input, mouse movement, window resizing).
-
-```cpp
-// Main loop (simplified)
-while (m_Running && !m_Window->ShouldClose()) {
-    glClearColor(0.2f, 0.2f, 0.2f, 1.0f);
-    glClear(GL_COLOR_BUFFER_BIT);
-    
-    m_Window->OnUpdate();
-}
-```
+  
+  The engine runs a continuous loop until the window is closed. This loop manages time steps and layer updates.
+  
+  **Per-Frame Operations:**
+  
+  1.  **Calculate Timestep**: Computes the delta time (`ts`) between frames.
+  2.  **Update Layers**: Iterates through the `LayerStack`, calling `OnUpdate(ts)` on each layer (from bottom to top).
+  3.  **Render**: (Handled within layers). Layers submit draw commands.
+  4.  **Poll Events**: Processes input and window events.
+  5.  **Swap Buffers**: Swaps front and back buffers.
+  
+  ```cpp
+  // Main loop (simplified)
+  while (m_Running) {
+      // Calculate delta time
+      float time = (float)glfwGetTime();
+      Timestep timestep = time - m_LastFrameTime;
+      m_LastFrameTime = time;
+  
+      // Update all layers
+      for (Layer* layer : m_LayerStack)
+          layer->OnUpdate(timestep);
+  
+      m_Window->OnUpdate();
+  }
+  ```
 
 ### 3. Shutdown Phase
 
@@ -178,6 +181,33 @@ The Event System facilitates communication between the engine and the applicatio
 **Location**: `src/Events/`
 
 For detailed information, visit the [Event System](https://github.com/Voltra-Labs/Voltra-Engine/wiki/Event-System) page.
+  
+  ### Layer System
+  
+  The **Layer System** organizes the application's logic and rendering into a stack of layers.
+  
+  **Key Features:**
+  - **Stack Structure**: Layers are pushed onto a stack. Updates propagate from bottom to top; Events propagate from top to bottom.
+  - **Overlays**: Special layers that always sit on top (e.g., Debug UI).
+  - **Modular Logic**: Each layer can handle its own state, rendering, and events.
+  
+  **Usage:**
+  ```cpp
+  class GameLayer : public Voltra::Layer {
+      void OnUpdate(Timestep ts) override { ... }
+      void OnEvent(Event& e) override { ... }
+  };
+  app->PushLayer(new GameLayer());
+  ```
+  
+  ### Input System
+  
+  The `Input` class provides a static interface for real-time polling of input state.
+  
+  **Key Features:**
+  - **Polling**: `Input::IsKeyPressed(keycode)` or `Input::IsMouseButtonPressed(button)`.
+  - **Mouse State**: Get global mouse position (`GetMouseX`, `GetMouseY`).
+  - **Implementation**: Platform-specific implementation (currently handling GLFW).
 
 ### Log System
 
@@ -225,10 +255,11 @@ For detailed logging usage, see the [Logging System](https://github.com/Voltra-L
 The Renderer System provides platform-agnostic abstractions for graphics rendering, currently implemented with OpenGL 4.6.
 
 **Key Components:**
-- **VertexBuffer**: Stores vertex data (positions, colors, normals, etc.) on the GPU
-- **IndexBuffer**: Stores indices for indexed drawing
-- **BufferLayout**: Describes the structure of vertex data
-- **ShaderDataType**: Enum for supported data types (Float, Float2, Float3, Float4, Mat3, Mat4, Int, Bool)
+- **Renderer**: High-level static API for scene submission (`BeginScene`, `Submit`, `EndScene`).
+- **RenderCommand**: Interface for executing low-level commands (e.g., Clear, SetClearColor, DrawIndexed).
+- **VertexArray**: Encapsulates VertexBuffers and their Layouts.
+- **Shader**: Management of compiled shader programs.
+- **OrthographicCamera**: 2D camera implementation.
 
 **Design Pattern:**
 The renderer uses abstract base classes with platform-specific implementations:

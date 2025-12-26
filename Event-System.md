@@ -36,7 +36,29 @@ All input events fall under `EventCategoryInput` and are further specialized:
 *   **`MouseMovedEvent`**: Cursor movement. Contains X/Y coordinates.
 *   **`MouseScrolledEvent`**: Scroll wheel action. Contains X/Y offsets.
 
-## 💻 Usage Example
+## 🎮 Input Polling
+  
+  For real-time input checks (e.g., character movement, continuous actions), it is often better to poll the input state rather than waiting for events.
+  
+  The `Input` class provides a static API for this:
+  
+  ```cpp
+  #include "Voltra/Core/Input.hpp"
+  
+  void OnUpdate(Timestep ts) {
+      if (Voltra::Input::IsKeyPressed(VOLTRA_KEY_W)) {
+          // Move forward
+      }
+  
+      if (Voltra::Input::IsMouseButtonPressed(VOLTRA_MOUSE_BUTTON_LEFT)) {
+          // Fire weapon
+      }
+      
+      auto [x, y] = Voltra::Input::GetMousePosition();
+  }
+  ```
+  
+  ## 💻 Usage Example
 
 Here is how to handle events using the `EventDispatcher` in your application layer or layers.
 
