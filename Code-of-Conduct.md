@@ -1,4 +1,4 @@
-# 🛡️ Code of Conduct
+# Code of Conduct
 
 ## 1. Our Pledge
 
@@ -38,10 +38,12 @@ This Code of Conduct applies within all community spaces (GitHub, Discord, etc.)
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the community leaders responsible for enforcement at:
 
-📧 **[voltra.engine@gmail.com](mailto:voltra.engine@gmail.com)**
+**[fanalorlabs@gmail.com](mailto:fanalorlabs@gmail.com)**
 
 All complaints will be reviewed and investigated promptly and fairly. All community leaders are obligated to respect the privacy and security of the reporter of any incident.
 
 ## 6. Attribution
 
 This Code of Conduct is adapted from the [Contributor Covenant](https://www.contributor-covenant.org), version 2.1, available at https://www.contributor-covenant.org/version/2/1/code_of_conduct.html.
+
+The same text is in the repository as [CODE_OF_CONDUCT.md](https://github.com/Fanalor-Labs/Fanalor-Engine/blob/main/CODE_OF_CONDUCT.md).

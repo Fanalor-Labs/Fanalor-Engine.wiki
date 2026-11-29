@@ -1,117 +1,82 @@
-# 🤝 Contribution Guide
+# Contribution Guide
 
-First off, thank you for considering contributing to **Voltra Engine**! It's people like you that make open source tools great.
+Thanks for working on Fanalor. The rules below are the ones `main` is held to. The full naming and layout note is [docs/CONVENTIONS.md](https://github.com/Fanalor-Labs/Fanalor-Engine/blob/main/docs/CONVENTIONS.md). The engine's design decisions live in [docs/ARCHITECTURE.md](https://github.com/Fanalor-Labs/Fanalor-Engine/blob/main/docs/ARCHITECTURE.md).
 
-To ensure the project remains stable and maintainable, we follow a specific set of rules for development. Please read this document before opening a Pull Request.
+## Branches
 
----
+Branch off `main`. Do not commit directly to `main`.
 
-## 🌿 Git Workflow
+| Prefix | Use |
+| --- | --- |
+| `feature/<topic>` | New behaviour |
+| `fix/<topic>` | A bug |
+| `refactor/<topic>` | A restructure that does not change behaviour |
+| `docs/<topic>` | Documentation only |
 
-We use a simplified **Git Flow** strategy.
+Open a pull request into `main`.
 
-### Branches
-* **`main`**: The stable version of the engine. **Do not commit directly here.**
-* **`develop`**: The integration branch for the next release (optional, depending on project stage).
-* **Feature Branches**: Where you work. Create a new branch for every feature or fix.
+## Commits
 
-### Naming Convention
-Please use the following prefixes for your branches:
-* `feature/` - New capabilities (e.g., `feature/ecs-implementation`)
-* `fix/` - Bug fixes (e.g., `fix/memory-leak-texture`)
-* `docs/` - Documentation changes (e.g., `docs/update-wiki`)
-* `refactor/` - Code restructuring without behavioral changes
+[Conventional Commits](https://www.conventionalcommits.org/). The scope is the crate without the `fanalor-` prefix. The subject is imperative, has no trailing period, and is at most 50 characters. A body is for the why, when the diff does not show it.
 
----
-
-## 📝 Commit Guidelines
-
-We enforce **Conventional Commits** to keep our history readable and enable automated versioning in the future.
-
-**Format:**
 ```text
-<type>(<scope>): <short description>
-
-[Optional body]
+feat(render): add render pipeline and WGSL shader loading
+fix(core): skip redraw while the window is minimised
+docs(architecture): record wgpu 30 API differences
 ```
 
-**Types:**
-* `feat`: A new feature.
-* `fix`: A bug fix.
-* `docs`: Documentation only changes.
-* `style`: Changes that do not affect the meaning of the code (white-space, formatting, etc).
-* `refactor`: A code change that neither fixes a bug nor adds a feature.
-* `perf`: A code change that improves performance.
-* `chore`: Changes to the build process or auxiliary tools.
+Types in use: `feat`, `fix`, `docs`, `refactor`, `perf`, `test`, `chore`.
 
-**Examples:**
-* `feat(renderer): add support for basic phong lighting`
-* `fix(window): resolve crash when resizing on Linux`
-* `chore(cmake): update minimum required version`
+## Code
 
----
+Naming follows [RFC 430](https://rust-lang.github.io/rfcs/0430-finalizing-naming-conventions.html) and the [Rust API Guidelines](https://rust-lang.github.io/api-guidelines/naming.html).
 
-## 💻 Coding Standards (C++20)
+| Item | Case | Example |
+| --- | --- | --- |
+| Package | kebab-case | `fanalor-render` |
+| Directory under `crates/` | the same string | `crates/fanalor-render/` |
+| Module, file, function, field | snake_case | `gpu_context.rs` |
+| Type, trait, enum variant | UpperCamelCase | `GpuContext` |
+| Constant | SCREAMING_SNAKE_CASE | `MAX_FRAMES_IN_FLIGHT` |
+| Shader | snake_case `.wgsl` | `flat_color.wgsl` |
 
-We aim for modern, clean, and performant C++.
+Acronyms are one word: `GpuContext`, not `GPUContext`. The package `fanalor-render` is imported as `fanalor_render`. Do not rename the package to match the import. Crate names do not carry a `-rs` or `rust-` suffix.
 
-1. **Standard**: Use C++20 features where appropriate (Concepts, Modules, etc.).
-2. **Memory**: Avoid raw pointers (`new`/`delete`). Use smart pointers (`std::unique_ptr`, `std::shared_ptr`) or stack allocation.
-3. **Style**:
-   * **Variables (Local)**: `snake_case` (e.g., `window_width`, `is_running`).
-   * **Functions/Methods**: `PascalCase` (e.g., `InitWindow()`, `RenderFrame()`).
-   * **Types/Classes**: `PascalCase` (e.g., `RenderSystem`, `Texture2D`).
-   * **Private Members**: Prefix with `m_` followed by PascalCase (e.g., `m_Width`, `m_Running`).
-4. **Headers**:
-   * Use `#pragma once`.
-   * Separate declarations (`.hpp`) from implementations (`.cpp`).
+- The workspace root stays a virtual manifest. No `src/` at the root.
+- Every third-party version lives in the root `[workspace.dependencies]`. Members use `dep.workspace = true`.
+- `winit` only in `fanalor-core`. `wgpu` only in `fanalor-render`. `cpal` and `symphonia` only in `fanalor-audio`. `tungstenite` only in `fanalor-net`.
+- No third-party ECS, scene-graph, or engine-framework crate. The egui wgpu backend in `fanalor-render` is ours because the published one is pinned to an older wgpu.
+- One concept per file. Split a module into a directory around 300 lines or when a second concept appears. Prefer `foo.rs` plus `foo/` over `foo/mod.rs`.
+- Public items have a `///` doc comment. Crates set `#![warn(missing_docs)]`, and clippy denies warnings, so a missing comment fails the build.
+- No `unwrap()` outside tests. `expect("why this cannot fail")` when the invariant is real.
+- Log through the `log` crate. See [Logging](Logging).
+- Handle the empty, resized, and despawned cases in the same change. Do not fail silently.
+- The engine is 2D. Do not add a depth buffer, a 3D transform, or an unused axis "for later". Sorting is `sort_order` and sorting layers.
 
+GPU, editor UI, and audio code should be checked against the vendored crate sources or current docs before it is written. wgpu 30, winit 0.30, egui 0.35, cpal 0.18, and symphonia 0.6 do not match older tutorials. Lasting findings go into `docs/ARCHITECTURE.md`.
 
----
+## Before a pull request
 
-## 📝 Logging Guidelines
+```sh
+cargo fmt --all
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+```
 
-**CRITICAL:** Do NOT use `std::cout`, `std::cerr`, or `printf` for logging.
+Scope clippy and tests to the crates you touched while iterating. Run the workspace before the PR if the change is on a shared surface. A warning that is genuinely a false positive gets an `#[allow(...)]` on that item with a comment, not a crate-wide allow.
 
-Voltra Engine uses a professional logging system (**spdlog**) that provides:
-- Color-coded output
-- Timestamps and Layouts
-- Separation between Engine (Core) and Client (App) logs
-- Different log levels (Trace, Info, Warn, Error, Fatal)
+If the change is on a hot path, compare benchmarks. See [Testing Guide](Testing-Guide).
 
-### Usage Rules:
+```sh
+cargo xtask bench --runs 3 --compare target/bench/base.json
+```
 
-1. **Engine Code** (`src/Core`, `src/Renderer`, etc.):
-   - ALways use `VOLTRA_CORE_*` macros.
-   - Example: `VOLTRA_CORE_INFO("System initialized");`
+If the change is user-facing, update the matching chapter under `docs/guide/` and run `cargo xtask guide`. The guide's `<!-- ci -->` blocks are the commands CI will run.
 
-2. **Client/App Code** (Game logic, Sandbox):
-   - Always use `VOLTRA_*` macros.
-   - Example: `VOLTRA_ERROR("Falied to load level: {}", levelName);`
+The pull request template asks for a summary, the public types and file formats that moved, the design and any prior art (Unity, Unreal, Godot, Bevy) you adopted or rejected, and how you verified it. Delete sections that do not apply.
 
-3. **Forbidden**:
-   - ❌ `std::cout << "Debug" << std::endl;`
-   - ❌ `printf("Debug\n");`
+## Reviews
 
-Any Process Request containing raw `std::cout` usage will be **rejected**.
-
-
-## 🚀 Pull Request Process
-
-1. Fork the repository and clone it locally.
-2. Create a branch from `main`: `git checkout -b feature/amazing-feature`.
-3. Make your changes and ensure the code compiles without warnings.
-4. Push to your fork and open a Pull Request to the `main` branch of the official repo.
-5. Provide a clear description of your changes and reference any related Issues (e.g., "Closes #12").
-6. Wait for code review and address any feedback.
-
----
-
-## 🧪 Testing
-
-* Ensure the engine builds on your platform.
-* If you add a new feature, provide a small example or test case demonstrating it works.
-
----
-
-**Thank you for your help!**
+- Fork, branch from current `main`, and open the PR against `main`.
+- Describe the behaviour change and point at the tests that pin it.
+- A review that asks for a different shape is about the design in `docs/ARCHITECTURE.md`, not about taste in isolation. Record a lasting decision there.

@@ -1,84 +1,53 @@
-# ⚡ Welcome to the Voltra Engine Wiki
+# Fanalor Engine
 
-Voltra Engine is a high-performance 3D graphics engine developed from scratch in C++20. The project aims to build a modern architecture based on Data-Oriented Design, fully optimized for current hardware capabilities.
+Fanalor is a 2D game engine written in Rust on [wgpu](https://github.com/gfx-rs/wgpu) and [winit](https://github.com/rust-windowing/winit). Version **0.4** is a 2D engine with an editor, a player, native and web export, and multiplayer over UDP and WebSocket. Games are Rust crates the editor hot-reloads. 3D is not in the tree yet.
 
-## 📚 Documentation Sections
+The project site is **[fanalor.dev/Fanalor-Engine](https://fanalor.dev/Fanalor-Engine/)**. English is the default. Spanish (Spain) is at [fanalor.dev/Fanalor-Engine/es/](https://fanalor.dev/Fanalor-Engine/es/).
 
-Explore the documentation to understand how the engine works and how you can contribute:
+| | |
+| --- | --- |
+| Site | [fanalor.dev/Fanalor-Engine](https://fanalor.dev/Fanalor-Engine/) |
+| Guide on the site | [guide](https://fanalor.dev/Fanalor-Engine/guide.html) |
+| Play the samples | [play](https://fanalor.dev/Fanalor-Engine/play.html) |
+| Changelog on the site | [changelog](https://fanalor.dev/Fanalor-Engine/changelog.html) |
+| Roadmap on the site | [roadmap](https://fanalor.dev/Fanalor-Engine/roadmap.html) |
+| Repository | [Fanalor-Labs/Fanalor-Engine](https://github.com/Fanalor-Labs/Fanalor-Engine) |
+| User guide (in the repo, checked by CI) | [docs/guide](https://github.com/Fanalor-Labs/Fanalor-Engine/blob/main/docs/guide/README.md) |
+| Changelog | [CHANGELOG.md](https://github.com/Fanalor-Labs/Fanalor-Engine/blob/main/CHANGELOG.md) |
+| Issues | [issue tracker](https://github.com/Fanalor-Labs/Fanalor-Engine/issues) |
 
-- **[🏗️ Architecture & Core Systems](https://github.com/Voltra-Labs/Voltra-Engine/wiki/Architecture)**  
-  Deep dive into the engine's lifecycle, memory management, and the main loop.
+New here? Read [Getting Started](Getting-Started), then the [guide in the repository](https://github.com/Fanalor-Labs/Fanalor-Engine/blob/main/docs/guide/README.md). It goes from install to a game in a browser, and the shell blocks marked for CI are run on every change (`cargo xtask guide`).
 
-- **[🎨 Renderer System](https://github.com/Voltra-Labs/Voltra-Engine/wiki/Renderer-System)**  
-  Complete guide to the rendering system, buffer abstractions, and OpenGL integration.
+## What 0.4 ships
 
-- **[⚡ Event System](https://github.com/Voltra-Labs/Voltra-Engine/wiki/Event-System)**  
-  Detailed explanation of the blocking event system.
+- **Editor and player.** Hierarchy, inspector, asset browser, gizmos, undo, a timeline, a profiler, prefabs and variants. The player runs a scene with no editor in the binary.
+- **Games as crates.** `cargo xtask new-game` makes one. The editor loads it, plays it, and hot-reloads it. `cargo xtask dist` packages a native build; `cargo xtask dist --web` packages a static folder any host serves.
+- **2D gameplay.** Sprites and tilemaps, lights and shadows, physics (including characters, joints that can break, sensors), UI and shaped text, audio with buses and effects, animation (crossfades, blend trees, layers), particles, bones, navigation.
+- **Networking.** Authoritative server, replication, interpolation, prediction, interest management, lag compensation, a lobby and LAN discovery. The sample is `games/arena`.
 
-- **[🚀 Getting Started](https://github.com/Voltra-Labs/Voltra-Engine/wiki/Getting-Started)**  
-  Step-by-step guide to setting up your development environment and building the engine.
+Sample games in `games/`: `platformer`, `breakout`, `dodge`, and the networked `arena`.
 
-- **[📝 Logging System](https://github.com/Voltra-Labs/Voltra-Engine/wiki/Logging-System)**  
-  Learn how to use the integrated spdlog logging system for debugging and monitoring.
+## Design stance
 
-- **[🧪 Testing Guide](https://github.com/Voltra-Labs/Voltra-Engine/wiki/Testing-Guide)**  
-  Guide for writing and running tests with Google Test framework.
+- **No engine-framework crates.** No third-party ECS, scene graph, or engine framework. Core systems are written in this repository. Leaf libraries (math, serialization, physics, UI widgets) are used where they do not decide the architecture.
+- **wgpu, not a hand-rolled graphics API.** One backend-agnostic API. Native builds use Vulkan, Metal, DirectX 12, or OpenGL, whichever the machine has. The web build uses WebGPU where the browser offers it and WebGL2 otherwise.
+- **Workspace-first.** Every subsystem is its own crate. Versions of third-party crates live only in the root `[workspace.dependencies]`. See [Architecture](Architecture).
 
-- **[🤝 Contribution Guide](https://github.com/Voltra-Labs/Voltra-Engine/wiki/Contribution-Guide)**  
-  Learn about our coding standards, git flow, and how to submit Pull Requests.
+## This wiki
 
-- **[🛡️ Code of Conduct](https://github.com/Voltra-Labs/Voltra-Engine/wiki/Code-of-Conduct)**  
-  Our pledge to foster an open and welcoming community.
+| Page | What it covers |
+| --- | --- |
+| [Getting Started](Getting-Started) | Toolchain, first run, commands, environment variables |
+| [Editor](Editor) | Panels, tools, play mode, scenes, prefabs |
+| [Building Games](Building-Games) | `cargo xtask new-game`, the `Game` trait, hot reload, samples |
+| [Architecture](Architecture) | Crates, layering, frame flow |
+| [Rendering](Rendering) | The 2D renderer: batches, lights, post, cameras |
+| [Input](Input) | The per-frame input snapshot and action maps |
+| [Logging](Logging) | The `log` crate and `RUST_LOG` |
+| [Networking](Networking) | Sessions, replication, interest, lag compensation, lobby, LAN |
+| [Export](Export) | `cargo xtask dist` and `cargo xtask dist --web` |
+| [Testing Guide](Testing-Guide) | `cargo test`, the guide check, benchmarks |
+| [Contribution Guide](Contribution-Guide) | Branches, commits, the checks before a PR |
+| [Code of Conduct](Code-of-Conduct) | How people are expected to behave here |
 
-## 🚧 Current Status
-
-The engine is currently in its **Initial Core** phase. We are laying the foundations for a robust rendering system.
-
-**Implemented Systems:**
-- ✅ Window Management (GLFW 3.3.8)
-- ✅ OpenGL 4.6 Core Profile Context (via GLAD)
-- ✅ Blocking Event System
-- ✅ Mathematics Library (GLM 1.0.1)
-- ✅ Logging System (spdlog v1.12.0)
-- ✅ Testing Framework (Google Test v1.14.0)
-- ✅ Buffer Abstractions (VertexBuffer, IndexBuffer)
-- ✅ Vertex Array Objects (VAO)
-- ✅ Shader System
-- ✅ Texture System (Texture2D & TextureManager)
-
-**Planned:**
-- ⏳ Entity Component System (ECS)
-- ⏳ Asset Management System (Expanded)
-
-## 🛠️ Quick Requirements
-
-To build Voltra Engine, ensure your environment meets the following requirements:
-
-- **C++ Standard:** C++20 compliant compiler (MSVC Visual Studio 2022+ recommended).
-- **Build System:** CMake 3.15 or higher.
-- **Internet Connection:** Required for first build to automatically fetch dependencies.
-
-**Dependencies (Automatically Managed):**
-
-All dependencies are automatically downloaded and configured by CMake using FetchContent:
-
-- **GLFW 3.3.8** - Windowing & Input
-- **GLM 1.0.1** - Mathematics
-- **spdlog v1.12.0** - Logging
-- **Google Test v1.14.0** - Testing
-
-> **Note:** No manual installation of dependencies is required! CMake will handle everything during the first build.
-
-**Vendor Libraries (Included in Source):**
-
-- **GLAD** - OpenGL function loader (located in `src/Vendor/Glad/`)
-
-## 🔗 Useful Links
-
-- [📂 GitHub Repository](https://github.com/Voltra-Labs/Voltra-Engine)
-- [🐛 Issue Tracker](https://github.com/Voltra-Labs/Voltra-Engine/issues)
-- [📋 Project Board](https://github.com/Voltra-Labs/Voltra-Engine/projects)
-
----
-
-This Wiki is constantly evolving. If you find missing information, feel free to open an issue or submit a documentation PR!
+The long-form user guide in the repository is the source the CI job checks. This wiki is the map: where to start, how the crates fit, and the commands that match `main` at v0.4.
